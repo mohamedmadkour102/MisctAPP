@@ -1,0 +1,59 @@
+# Assumptions and reversible decisions
+
+Decisions taken where the blueprint (section 9, "open decisions") or the brief left a question open.
+Each one is isolated so it can be changed without touching the screens.
+
+## Product
+
+| # | Decision | Why | Where to change |
+|---|---|---|---|
+| 1 | **Brand name "MISCT"** with a neutral original mark. The portal screenshot shows "SOSME"; the project is MISCT. | The blueprint could not settle which name ships. | `Logo` / `LogoMark` in `src/components/layout.tsx`, `common.appName` |
+| 2 | **Persona: a secondary-school student** — Ahmed Mansour, Grade 12, Scientific Track, at the fictional "Al Manara International School". | The requirements speak of grades, teachers, homework, guardians and national exams; the portal samples were corporate training. | `src/data/content/` |
+| 3 | **Terminology:** course = مادة, chapter/unit = وحدة, grade = علامة, assignment = واجب, quiz = اختبار. | School vocabulary. If the product must also serve corporate training, terms should come from organisation settings. | `src/i18n/locales/*` |
+| 4 | **National exams = a generic Arab secondary-school leaving exam**, no real exam board named. | The backend module is exam-board agnostic. | `src/features/national/data/` |
+| 5 | **Guardian role is a separate app.** The role chooser shows Guardian and Teacher as "opens in another app". | Blueprint question 7. | `RoleSelect` in `src/features/auth/routes.tsx` |
+| 6 | **Live classes open in the meeting tool; the app is a companion** (chat, polls, raise hand, slides, board, attendance). The prototype simulates the join and the room. | Matches the backend (`meetUrl` + `LiveClassroomHub`). Blueprint question 4. | `src/features/live/` |
+
+## Features shown that the backend does not serve to learners yet (blueprint gaps)
+
+| Gap | In the prototype |
+|---|---|
+| G1 refresh token | "Keep me signed in" + a session-expiry flow that returns the learner to where they were |
+| G2 gradebook | Unified gradebook, grade per course (60% assessments / 40% assignments, letters A ≥ 90 … F < 60) |
+| G3 teacher comments | Teacher feedback list and detail, linked to the graded work |
+| G4 assignment submission | Text / file / link submission, history, resubmission, grade and feedback |
+| G5 attendance | Attendance recorded on leaving a live session, attendance history |
+| G6 past attempts | Result and answer review for any past attempt, attempt history |
+| G7 messaging | Conversations with teachers (reply to feedback, new message) |
+| G8 YARA | Context-aware simulated assistant (clearly labelled as simulated) |
+| G9 full identity | Student ID, grade, section, track, school, guardian in the profile |
+| G10 push | Simulated push banners with deep links; notification preferences |
+
+The weighting, letter thresholds, XP values (`src/data/rules.ts`), unlock rule (a unit opens when the previous
+unit's quiz is passed) and certificate rules are **product proposals**, not backend facts.
+
+## Design system
+
+| # | Decision | Why |
+|---|---|---|
+| 7 | **Primary buttons are orange with a deep-navy label**, not white. Cyan fills also carry a navy label. | White on `#FF6A00` is 2.9:1 and on `#20ACE3` 2.6:1 — both fail WCAG AA for button text. Navy on orange is 4.6:1+. The brand colours themselves are unchanged. |
+| 8 | **Orange / cyan text uses darker "ink" variants** (`#B44600`, `#096F99`) on light surfaces. | Same reason; the brand hues are kept for fills, progress and marks. |
+| 9 | **Muted text is `#64748B`**; the blueprint's `#94A3B8` is kept for placeholders, disabled and decorative icons only. | `#94A3B8` on white is 2.6:1. |
+| 10 | **Active tabs are orange everywhere** (the portal mixes cyan and orange). | Blueprint question 6. |
+| 11 | **Top-level tabs use the navy app bar; pushed screens use a light bar with a back arrow.** | Keeps the brand frame where the learner orients, and keeps detail screens calm. |
+| 12 | **Fonts: Inter + IBM Plex Sans Arabic**, bundled (no external requests). | Blueprint question 5; to confirm against the Figma file. |
+| 13 | **Latin digits and the Gregorian calendar in both languages.** | Consistency with the web portal. |
+| 14 | **Charts and media timelines are not mirrored in Arabic.** | Common practice for time axes and players. |
+| 15 | **Dark theme tokens are proposed** (the portal has no dark design). | `preferences.theme` supports Dark. |
+| 16 | **Course artwork and avatars are generated** (inline SVG, initials) instead of photos. | No stock or third-party imagery; consistent in both themes. |
+| 17 | **Charts are small hand-built SVG components**, not a charting library. | Full control of tokens, RTL and bundle size for five chart types. |
+
+## Prototype mechanics
+
+| # | Decision |
+|---|---|
+| 18 | The prototype is a **web app** (React + TypeScript + Vite + Tailwind). The native stack (Flutter vs React Native) remains an open decision for the build phase. |
+| 19 | Review mode embeds the app in an **iframe** so the product's own breakpoints apply inside the device frame and review controls stay outside the product. |
+| 20 | **Any password, any 6-digit code** is accepted; nothing is validated against a server and nothing leaves the browser. |
+| 21 | Uploaded files are **never read or stored** — only their name, size and type. A profile photo is downscaled and kept in `localStorage`. |
+| 22 | On desktop "browser" width the app keeps the **same information architecture** in a centred column (max 720px) rather than turning into a web dashboard. |

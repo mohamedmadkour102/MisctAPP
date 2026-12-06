@@ -1,0 +1,56 @@
+@import './tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-app text-ink font-sans text-body antialiased;
+    overscroll-behavior: none;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  :root[lang='ar'] body { font-feature-settings: normal; letter-spacing: 0; }
+  button, a, [role='button'] { touch-action: manipulation; }
+  button { text-align: inherit; }
+  :focus { outline: none; }
+  :focus-visible { outline: 2px solid rgb(var(--c-cyan)); outline-offset: 2px; border-radius: 6px; }
+  /* Headings focused programmatically (screen-reader announcement) do not need a ring. */
+  [tabindex='-1']:focus-visible { outline: none; }
+  ::selection { background: rgb(var(--c-cyan) / 0.28); }
+  input, textarea, select { font: inherit; color: inherit; }
+  input::placeholder, textarea::placeholder { color: rgb(var(--c-ink4)); }
+  svg { flex-shrink: 0; }
+}
+
+@layer utilities {
+  .tnum { font-variant-numeric: tabular-nums; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .pt-safe { padding-top: max(env(safe-area-inset-top, 0px), var(--safe-top, 0px)); }
+  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-bottom, 0px)); }
+  /* Tailwind ships an `overline` text-decoration utility with the same name — neutralise it. */
+  .overline { @apply text-overline font-bold uppercase tracking-[0.06em] text-ink3; text-decoration-line: none !important; }
+  :root[lang='ar'] .overline { letter-spacing: 0; font-size: calc(0.8125rem * var(--ts, 1)); }
+  /* Mixed-direction content (an English course title inside an Arabic UI) picks its own direction. */
+  .auto-dir { unicode-bidi: plaintext; }
+  .skeleton {
+    background: linear-gradient(90deg, rgb(var(--c-line) / .7) 25%, rgb(var(--c-line) / .35) 37%, rgb(var(--c-line) / .7) 63%);
+    background-size: 400% 100%;
+    @apply animate-shimmer rounded-ctl;
+  }
+  .press { transition: transform .12s ease, background-color .12s ease, opacity .12s ease; }
+  .press:active { transform: scale(.985); }
+}
+
+/* Inside the learner app scrolling is touch-style: no desktop scrollbars. */
+:root[data-app] * { scrollbar-width: none; }
+:root[data-app] *::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important;
+}

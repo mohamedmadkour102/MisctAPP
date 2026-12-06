@@ -1,0 +1,190 @@
+import type { LText } from '../types';
+import type { AssignmentSeed } from './seedTypes';
+
+const L = (en: string, ar: string): LText => ({ en, ar });
+
+/** Static part only: dates, submissions and grades live in progress.ts. */
+export const assignmentSeeds: AssignmentSeed[] = [
+  {
+    id: 'asg-math-1',
+    courseId: 'c-math',
+    title: L('Optimization Problem Set', 'مجموعة مسائل على القيم القصوى'),
+    description: L(
+      'Solve six optimization problems, including maximum area, minimum cost and the open-top box problem. For each one, show how you built the function and how you confirmed that your answer is a maximum or a minimum.',
+      'حُلّ ستّ مسائل تطبيقية على القيم القصوى، منها أكبر مساحة وأقلّ كلفة ومسألة الصندوق المفتوح من الأعلى. وبيّن في كلّ مسألة كيف كوّنت الدالة وكيف تأكّدت من أنّ إجابتك قيمة عظمى أو صغرى.',
+    ),
+    instructions: [
+      L('Start each solution with a labelled diagram and define your variables.', 'ابدأ حلّ كلّ مسألة برسم توضيحي عليه البيانات، وعرّف المتغيّرات التي تستخدمها.'),
+      L('Confirm every result with the second derivative test or by comparing the endpoints.', 'تحقّق من كلّ نتيجة باختبار المشتقة الثانية أو بمقارنة القيم عند طرفَي الفترة.'),
+      L('Write the final answer as a sentence with the correct units.', 'اكتب الإجابة النهائية في جملة تامّة مع الوحدات الصحيحة.'),
+      L('Upload your handwritten work as a single PDF; use the text box for any comments.', 'ارفع حلّك المكتوب بخطّ اليد في ملف PDF واحد، واستخدم مربّع النص لكتابة أيّ ملاحظات.'),
+    ],
+    resources: [
+      { name: 'Optimization_Problem_Set.pdf', sizeKb: 248, kind: 'pdf' },
+      { name: 'Worked_Example_Open_Box.pdf', sizeKb: 176, kind: 'pdf' },
+    ],
+    submissionTypes: ['file', 'text'],
+    maxScore: 20,
+    xp: 40,
+    allowResubmit: true,
+  },
+  {
+    id: 'asg-phys-1',
+    courseId: 'c-phys',
+    title: L('Circuit Lab Report', 'تقرير تجربة الدارة الكهربائية'),
+    description: L(
+      'Write a report on the virtual lab activity “Measure current and voltage in a virtual circuit”. Present your readings for both resistors, compare them with the values predicted by Ohm’s law and discuss any differences.',
+      'اكتب تقريراً عن نشاط المختبر الافتراضي «قياس التيار والجهد في دارة افتراضية». اعرض قراءاتك للمقاومتين، وقارنها بالقيم المحسوبة من قانون أوم، وناقش أسباب الاختلاف إن وُجد.',
+    ),
+    instructions: [
+      L('Follow the sections of the template: aim, apparatus, method, results, discussion and conclusion.', 'التزم بأقسام النموذج: الهدف، الأدوات، خطوات العمل، النتائج، المناقشة، الاستنتاج.'),
+      L('Record your readings in a table and include a labelled circuit diagram.', 'سجّل قراءاتك في جدول، وأرفق مخطّطاً للدارة عليه البيانات.'),
+      L('In the discussion, explain how the current changed when the resistance was doubled.', 'فسّر في المناقشة كيف تغيّر التيار عند مضاعفة المقاومة.'),
+      L('Submit one file in PDF or Word format, two pages at most.', 'سلّم ملفّاً واحداً بصيغة PDF أو Word لا يزيد على صفحتين.'),
+    ],
+    resources: [
+      { name: 'Lab_Report_Template.docx', sizeKb: 64, kind: 'doc' },
+      { name: 'Lab_Report_Rubric.pdf', sizeKb: 118, kind: 'pdf' },
+    ],
+    submissionTypes: ['file'],
+    maxScore: 20,
+    xp: 40,
+    allowResubmit: false,
+  },
+  {
+    id: 'asg-chem-1',
+    courseId: 'c-chem',
+    title: L('Functional Groups Worksheet', 'ورقة عمل: المجموعات الوظيفية'),
+    description: L(
+      'Complete the worksheet on twelve organic molecules. For each molecule, circle the functional group, name the family it belongs to and write one typical reaction of that family.',
+      'أكمل ورقة العمل التي تتضمّن اثني عشر مركّباً عضويّاً. حدّد في كلّ مركّب المجموعة الوظيفية بوضع دائرة حولها، واذكر العائلة التي ينتمي إليها، واكتب تفاعلاً نموذجيّاً واحداً لهذه العائلة.',
+    ),
+    instructions: [
+      L('Use the reference table from the lesson “Recognising Functional Groups”.', 'استعن بالجدول المرجعي في درس «تمييز المجموعات الوظيفية».'),
+      L('Write structural formulas clearly, showing every bond in the functional group.', 'اكتب الصيغ البنائية بوضوح مبيّناً جميع الروابط في المجموعة الوظيفية.'),
+      L('Upload the completed worksheet, or type your answers in the text box numbered 1 to 12.', 'ارفع ورقة العمل بعد إكمالها، أو اكتب إجاباتك في مربّع النص مرقّمة من 1 إلى 12.'),
+    ],
+    resources: [{ name: 'Functional_Groups_Worksheet.pdf', sizeKb: 312, kind: 'pdf' }],
+    submissionTypes: ['file', 'text'],
+    maxScore: 10,
+    xp: 40,
+    allowResubmit: true,
+  },
+  {
+    id: 'asg-ar-1',
+    courseId: 'c-ar',
+    title: L('Literary Text Analysis', 'تحليل نص أدبي'),
+    description: L(
+      'Write a literary analysis of 250 to 300 words on the assigned excerpt from the poem “The Return of the Rain”. Identify the general idea and the dominant emotion, then analyse two figures of speech and explain their effect on the meaning.',
+      'اكتب تحليلاً أدبيّاً في حدود 250 إلى 300 كلمة للمقطع المقرّر من قصيدة «عودة المطر». حدّد الفكرة العامة والعاطفة المسيطرة، ثم حلّل صورتين بيانيتين وبيّن أثر كلٍّ منهما في المعنى.',
+    ),
+    instructions: [
+      L('Follow the four steps of the lesson “Analysing a Literary Text”: ideas, emotion, style and critical opinion.', 'اتّبع الخطوات الأربع في درس «تحليل النص الأدبي»: الأفكار، ثم العاطفة، ثم الأسلوب، ثم الرأي النقدي.'),
+      L('Support every judgement with a quotation from the text.', 'ادعم كلّ حكم تصدره بشاهد من النص.'),
+      L('Write in sound Standard Arabic and check spelling and punctuation before you submit.', 'اكتب بلغة عربية فصيحة سليمة، وراجع الإملاء وعلامات الترقيم قبل التسليم.'),
+      L('Type your analysis in the text box; you may also attach it as a file.', 'اكتب تحليلك في مربّع النص، ويمكنك إرفاقه في ملف أيضاً.'),
+    ],
+    resources: [{ name: 'نص_قصيدة_عودة_المطر.pdf', sizeKb: 96, kind: 'pdf' }],
+    submissionTypes: ['text', 'file'],
+    maxScore: 20,
+    xp: 40,
+    allowResubmit: true,
+  },
+  {
+    id: 'asg-eng-1',
+    courseId: 'c-eng',
+    title: L('Argumentative Essay', 'مقال جدلي'),
+    description: L(
+      'Write an argumentative essay of 400 to 450 words on the question: “Should secondary schools replace printed textbooks with tablets?” Take a clear position, support it with at least two pieces of evidence and respond to one counter-argument.',
+      'اكتب مقالاً جدليّاً باللغة الإنجليزية في حدود 400 إلى 450 كلمة عن السؤال: “Should secondary schools replace printed textbooks with tablets?” اتّخذ موقفاً واضحاً، وادعمه بدليلين على الأقلّ، وردّ على رأي مخالف واحد.',
+    ),
+    instructions: [
+      L('End your introduction with a specific, arguable thesis statement.', 'اختم المقدّمة بجملة أطروحة محدّدة وقابلة للنقاش.'),
+      L('Begin each body paragraph with a topic sentence and include one counter-argument paragraph.', 'ابدأ كلّ فقرة من فقرات العرض بجملة رئيسة، وخصّص فقرة للرأي المخالف والردّ عليه.'),
+      L('Use formal academic style and acknowledge any source you use.', 'التزم بالأسلوب الأكاديمي الرسمي، ووثّق كلّ مصدر تستعين به.'),
+      L('Upload the essay as a Word or PDF file, or paste it into the text box.', 'ارفع المقال في ملف Word أو PDF، أو الصقه في مربّع النص.'),
+    ],
+    resources: [{ name: 'Essay_Prompt_and_Rubric.pdf', sizeKb: 142, kind: 'pdf' }],
+    submissionTypes: ['file', 'text'],
+    maxScore: 20,
+    xp: 40,
+    allowResubmit: false,
+  },
+  {
+    id: 'asg-bio-1',
+    courseId: 'c-bio',
+    title: L('Punnett Square Case Study', 'دراسة حالة: مربّع بانيت'),
+    description: L(
+      'Two parents with normal skin pigmentation have a child with albinism, which is a recessive trait. Use a Punnett square to explain how this is possible and find the probability that their next child will also have albinism.',
+      'أبوان لون جلدهما طبيعي أنجبا طفلاً مصاباً بالمهق، وهو صفة متنحّية. استخدم مربّع بانيت لتفسير ذلك، وأوجد احتمال أن يكون طفلهما التالي مصاباً بالمهق أيضاً.',
+    ),
+    instructions: [
+      L('State the genotype of each parent and justify it.', 'اكتب الطراز الجيني لكلٍّ من الأبوين مع التعليل.'),
+      L('Describe the Punnett square in words, row by row, and give the genotype and phenotype ratios.', 'صِف مربّع بانيت بالكلمات صفّاً صفّاً، واذكر نسب الطرز الجينية والطرز الشكلية.'),
+      L('Answer in 120 to 180 words in the text box.', 'اكتب إجابتك في مربّع النص في حدود 120 إلى 180 كلمة.'),
+    ],
+    resources: [{ name: 'Punnett_Case_Study.pdf', sizeKb: 88, kind: 'pdf' }],
+    submissionTypes: ['text'],
+    maxScore: 10,
+    xp: 40,
+    allowResubmit: false,
+  },
+  {
+    id: 'asg-math-0',
+    courseId: 'c-math',
+    title: L('Limits Worksheet', 'ورقة عمل: النهايات'),
+    description: L(
+      'A revision worksheet of ten questions on limits and continuity, set to keep the first chapter fresh before the first-term exams. It covers direct substitution, factoring, conjugates, limits at infinity and continuity at a point.',
+      'ورقة عمل للمراجعة من عشرة أسئلة في النهايات والاتصال، الهدف منها تثبيت الوحدة الأولى قبل اختبارات الفصل الأول. تشمل التعويض المباشر والتحليل إلى العوامل والضرب في المرافق والنهايات عند اللانهاية والاتصال عند نقطة.',
+    ),
+    instructions: [
+      L('Show every step; an answer without working earns no marks.', 'اكتب جميع خطوات الحلّ، فالإجابة النهائية وحدها لا تُمنح عليها علامة.'),
+      L('State which limit law or technique you use in each question.', 'اذكر في كلّ سؤال قانون النهايات أو الطريقة التي استخدمتها.'),
+      L('Upload your work as one PDF file.', 'ارفع حلّك في ملف PDF واحد.'),
+    ],
+    resources: [{ name: 'Limits_Worksheet.pdf', sizeKb: 204, kind: 'pdf' }],
+    submissionTypes: ['file'],
+    maxScore: 20,
+    xp: 40,
+    allowResubmit: false,
+  },
+  {
+    id: 'asg-cs-1',
+    courseId: 'c-cs',
+    title: L('Python: Your First Program', 'بايثون: برنامجك الأول'),
+    description: L(
+      'Complete the hands-on activity “Your first Python program”, then extend it: ask the user for their favourite subject as well and print one sentence that uses both answers. Submit the share link of your program.',
+      'أكمل النشاط العملي «برنامجك الأول بلغة بايثون»، ثم طوّره: اطلب من المستخدم مادته المفضّلة أيضاً، واطبع جملة واحدة تتضمّن الإجابتين. ثم سلّم رابط مشاركة برنامجك.',
+    ),
+    instructions: [
+      L('Use meaningful variable names such as name and subject.', 'استخدم أسماء متغيّرات واضحة الدلالة مثل name و subject.'),
+      L('Add a comment on the first line with your name and class.', 'أضف في السطر الأول تعليقاً يتضمّن اسمك وشعبتك.'),
+      L('Run the program at least twice with different inputs before you submit.', 'شغّل البرنامج مرّتين على الأقلّ بمدخلات مختلفة قبل التسليم.'),
+      L('Paste the share link from the online editor; you may also attach the .py file.', 'الصق رابط المشاركة من محرّر بايثون، ويمكنك إرفاق ملف .py أيضاً.'),
+    ],
+    resources: [{ name: 'Python_Online_Editor_Guide.pdf', sizeKb: 156, kind: 'pdf' }],
+    submissionTypes: ['link', 'file'],
+    maxScore: 10,
+    xp: 40,
+    allowResubmit: true,
+  },
+  {
+    id: 'asg-phys-0',
+    courseId: 'c-phys',
+    title: L('Coulomb’s Law Problems', 'مسائل على قانون كولوم'),
+    description: L(
+      'Solve eight problems on Coulomb’s law and electric field strength, including two with three charges on a line. Convert all quantities to SI units before you substitute.',
+      'حُلّ ثماني مسائل على قانون كولوم وشدّة المجال الكهربائي، منها مسألتان فيهما ثلاث شحنات على خطّ مستقيم. حوّل جميع الكميات إلى وحدات النظام الدولي قبل التعويض.',
+    ),
+    instructions: [
+      L('Draw a force diagram for every problem with more than two charges.', 'ارسم مخطّطاً للقوى في كلّ مسألة فيها أكثر من شحنتين.'),
+      L('Write the formula, substitute with units and give the answer to two significant figures.', 'اكتب القانون، ثم عوّض بالقيم مع وحداتها، واكتب الناتج مقرّباً إلى رقمين معنويين.'),
+      L('Upload your work as one PDF file.', 'ارفع حلّك في ملف PDF واحد.'),
+    ],
+    resources: [{ name: 'Coulombs_Law_Problems.pdf', sizeKb: 190, kind: 'pdf' }],
+    submissionTypes: ['file'],
+    maxScore: 20,
+    xp: 40,
+    allowResubmit: false,
+  },
+];

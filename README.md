@@ -1,0 +1,115 @@
+# MISCT Learner — interactive prototype
+
+A high-fidelity, fully interactive prototype of the MISCT learner mobile app. It runs in the browser, is
+mobile-first, bilingual (English / Arabic with full RTL), has Light and Dark themes, and simulates the whole
+product locally — there is no backend, no real authentication and no network calls.
+
+It implements the full product vision of the learner app blueprint, including the learner-facing features
+that the backend does not serve yet (listed in [`ASSUMPTIONS.md`](./ASSUMPTIONS.md)).
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5183
+npm run build      # type-checks, then writes a static site to dist/
+npm run preview    # serves dist/ on http://localhost:5184
+node scripts/check.mjs   # translation parity, missing keys, RTL-unsafe classes, off-token colours
+```
+
+`dist/` is a plain static site (relative asset paths, hash routing). Copy it to any static host and share the URL.
+
+## How to demo it
+
+- **On a laptop (≥ 900px wide)** the app opens in *review mode*: a device frame with the learner app inside
+  and a control panel beside it. The panel is not part of the product. It switches device size
+  (360 / 390 / 430 / tablet / browser), language, theme, text size, **demo scenario**, forced screen state
+  (loading / empty / error / offline / no access), fires simulated events (push notification, teacher grades
+  the latest submission, school approves an access request, session expiry) and opens deep links.
+- **On a phone or tablet** the learner app is the whole page. The same controls live on the unlinked page
+  `#/demo` (also reachable from the sign-in screen and from Account → About).
+- **Sign in** with one tap on "Continue as Ahmed Mansour". Any email + any password also works.
+- State is saved in the browser (`localStorage`), so a refresh keeps the demo progress. **Reset demo data**
+  (control panel, sign-in screen, Account → About) restores the selected scenario.
+- Dates are relative to "now": whenever the demo is opened there is a class that is live, work due soon and
+  work already graded.
+
+### Demo scenarios
+
+| Scenario | What it shows |
+|---|---|
+| Active learner | Mid-term, mixed progress, a quiz to take, one overdue task, unread teacher feedback |
+| New learner | Just enrolled: zero progress — every empty state and onboarding path |
+| High performer | Top of the class, long streak, strong grades, more certificates |
+| Overdue assignments | Several late tasks, missed sessions, teachers following up |
+| Taking an exam | A timed quiz and a national exam in progress (resume banners, running timers) |
+| Course just completed | A course finished minutes ago and its certificate issued |
+
+Each scenario is a complete dataset built by the same code path (`src/data/build.ts`): scores, XP, activity,
+certificates and analytics are computed from the records, never typed in.
+
+## Project layout
+
+```
+src/
+  app/            entry shell: routing, auth guard, app frame, presentation commands
+  components/     the design system: ui, overlays, layout, domain cards, charts
+  design/         tokens.css (semantic colour tokens, light + dark) and base styles
+  data/
+    types.ts      domain model (mirrors the backend learner DTOs, extended for gaps G1–G10)
+    content/      static bilingual mock content (courses, lessons, questions, feedback…)
+    build.ts      scenario builder — turns content + a progress plan into the database
+    derive.ts     pure derivations (progress, grades, calendar, leaderboard, certificates…)
+  state/          persisted stores: db (mock backend), settings, session, demo; actions = the write API
+  services/       mock service layer — one function per learner endpoint
+  features/       one folder per module (auth, home, notifications, yara, teachers, learning, lesson,
+                  live, calendar, tasks, progress, account, national)
+  i18n/           translate / format helpers and en + ar dictionaries (one file per module)
+  presentation/   review mode: device frame, control panel, /demo page
+docs/UI_GUIDE.md  the rules every screen follows
+```
+
+### Replacing the mock with the real API
+
+Screens never touch storage directly. They read through selectors (`src/state/selectors.ts`) and write through
+`src/state/actions.ts`, each action annotated with the endpoint it stands for (`PUT /learner/scenes/{id}/progress`,
+`POST /learner/assessments/attempts/{id}/submit`, …). `src/services/index.ts` groups them by endpoint.
+Moving to the real backend means re-implementing those functions against HTTP; the screens stay as they are.
+
+## Notes
+
+- The lesson "video" is an original simulated player (animated, narrated slides built from the lesson content)
+  — no third-party media is bundled.
+- YARA replies are generated from the learner's own data, not by a model, and are labelled as such in the UI.
+- No real personal data is used. All people and the school are fictional.
+- See [`ASSUMPTIONS.md`](./ASSUMPTIONS.md) for the design decisions taken where the blueprint left a question open.
+
+## Verification status (2026-12-04)
+
+Checked:
+
+- `npx tsc --noEmit` clean, `npm run build` succeeds, `node scripts/check.mjs` passes (translation parity for
+  every key, no missing keys, no RTL-unsafe or off-token classes).
+- An automated sweep of 71 routes at 360px found no crash, no leaked translation key and no element outside
+  the viewport, in: English/light (active), Arabic/dark/130% text (new learner), English/light (overdue),
+  Arabic/light (high performer), English/light (exam), Arabic/dark (course completed, 15 key routes).
+- Walked by hand at 390px: sign-in, Home, lesson player to completion, quiz with all five question types
+  through to the result, assignment submission and simulated grading, live class join → poll → end →
+  attendance, national exam start → submit → result, course enrolment, review mode (device, language,
+  scenario switching).
+
+Not yet exercised by hand (the screens render and passed the sweep, the interactions inside them were not
+clicked through): certificate download / share / verify, note editing and sharing, two-factor set-up,
+support tickets, calendar event sheet, gap practice, challenges, guidance details, reference reading,
+whiteboard drawing, session expiry. Not tested: real phones, Safari/Firefox, a screen reader pass.
+
+## Known limitations
+
+- One JavaScript bundle of about 1.6 MB (475 KB gzipped); no code splitting.
+- "Remind me" on a live session stores the choice but nothing fires later (there is no scheduler).
+- A simulated support reply that is still pending is lost if the page is reloaded.
+- After discarding a quiz attempt, the browser's Forward button starts a fresh attempt.
+- Live and "later today" sessions are pinned to the current time, so opening the demo late at night shows
+  a class at an unusual hour.
+- The narration settings screen offers a voice sample through the browser's speech engine; where no
+  matching voice exists it stays silent. The lesson player itself has no audio.
