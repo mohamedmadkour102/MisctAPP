@@ -14,5 +14,6 @@ import certificates from './certificates';
 import account from './account';
 import national from './national';
 import presentation from './presentation';
+import community from './community';
 
-export default { common, auth, home, notifications, yara, teachers, learning, lesson, live, calendar, tasks, progress, certificates, account, national, presentation };
+export default { common, auth, home, notifications, yara, teachers, learning, lesson, live, calendar, tasks, progress, certificates, account, national, presentation, community };

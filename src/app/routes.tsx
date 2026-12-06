@@ -17,6 +17,7 @@ import { calendarRoutes } from '@/features/calendar/routes';
 import { progressRoutes } from '@/features/progress/routes';
 import { accountRoutes } from '@/features/account/routes';
 import { nationalRoutes } from '@/features/national/routes';
+import { communityRoutes } from '@/features/community/routes';
 import { DemoPage } from '@/presentation/DemoPage';
 import { NotFound } from './NotFound';
 
@@ -56,6 +57,7 @@ export const routes: RouteObject[] = [
           ...progressRoutes,
           ...accountRoutes,
           ...nationalRoutes,
+          ...communityRoutes,
           { path: '*', element: <NotFound /> },
         ],
       },

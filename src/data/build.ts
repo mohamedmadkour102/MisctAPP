@@ -11,10 +11,10 @@ import { hasPassed, isCourseComplete, lessonsOf, syncDerived } from './derive';
 import { XP } from './rules';
 import type { Activity, Attempt, Db, ID, LText, LearningDay, ScenarioId, XpEvent } from './types';
 import { correctAnswer, scoreQuestions, wrongAnswer } from '@/lib/scoring';
-import { prng } from '@/lib/ids';
+import { hash, prng } from '@/lib/ids';
 import { MIN, addDays, dayKey, relIso, resolveRel } from '@/lib/time';
 
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 const L = (en: string, ar: string): LText => ({ en, ar });
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -334,6 +334,15 @@ export function buildDb(scenario: ScenarioId, now = new Date()): Db {
     db.assessments[seed.id] = { ...clone(seed), dueAt: d?.due ? at(d.due) : undefined, scheduledAt: d?.scheduled ? at(d.scheduled) : undefined };
   }
 
+  // Mock exams: one per course with a large enough question bank, drawn from its quizzes and exercises.
+  for (const course of content.courses) {
+    const mock = buildMockExam(course.id, db);
+    if (mock) db.assessments[mock.id] = mock;
+  }
+  for (const m of mockHistory[scenario] ?? []) {
+    if (db.assessments[m.refId]) progress.attempts.push({ id: m.id, kind: 'assessment', refId: m.refId, at: m.at, durationMin: m.durationMin, wrongQuestionIds: spread(db.assessments[m.refId].questions.map((q) => q.id), m.wrong, m.id + scenario) });
+  }
+
   // Attempts (answers are generated, scores are computed by the app's own scoring)
   for (const a of progress.attempts) {
     const ref = a.kind === 'assessment' ? db.assessments[a.refId] : db.exercises[a.refId];
@@ -417,6 +426,96 @@ export function buildDb(scenario: ScenarioId, now = new Date()): Db {
 
   if (scenario === 'exam') startSeededAttempt(db, now);
   return db;
+}
+
+/** Pick `count` ids pseudo-randomly (stable per seed), so seeded mistakes fall unevenly across units like real ones. */
+function spread(ids: ID[], count: number, seed: string): ID[] {
+  const rand = prng(hash(seed));
+  return ids
+    .map((id) => ({ id, r: rand() }))
+    .sort((x, y) => x.r - y.r)
+    .slice(0, Math.min(count, ids.length))
+    .map((x) => x.id);
+}
+
+const subjectName: Record<string, LText> = {
+  math: L('Mathematics', 'الرياضيات'),
+  physics: L('Physics', 'الفيزياء'),
+  chemistry: L('Chemistry', 'الكيمياء'),
+  biology: L('Biology', 'الأحياء'),
+  english: L('English', 'اللغة الإنجليزية'),
+  arabic: L('Arabic', 'اللغة العربية'),
+  cs: L('Computer Science', 'علوم الحاسوب'),
+};
+
+/** Seeded practice history per scenario: how many answers were wrong in each past mock sitting. */
+const mockHistory: Partial<Record<ScenarioId, { id: ID; refId: ID; at: Rel; durationMin: number; wrong: number }[]>> = {
+  active: [{ id: 'at-mock-1', refId: 'mock-math', at: { d: -9, t: '17:40' }, durationMin: 16, wrong: 5 }],
+  exam: [{ id: 'at-mock-1', refId: 'mock-math', at: { d: -9, t: '17:40' }, durationMin: 16, wrong: 5 }],
+  completed: [{ id: 'at-mock-1', refId: 'mock-math', at: { d: -9, t: '17:40' }, durationMin: 16, wrong: 5 }],
+  overdue: [{ id: 'at-mock-1', refId: 'mock-math', at: { d: -15, t: '20:10' }, durationMin: 11, wrong: 8 }],
+  high: [
+    { id: 'at-mock-1', refId: 'mock-math', at: { d: -12, t: '17:00' }, durationMin: 17, wrong: 2 },
+    { id: 'at-mock-2', refId: 'mock-math', at: { d: -4, t: '17:10' }, durationMin: 15, wrong: 1 },
+    { id: 'at-mock-3', refId: 'mock-phys', at: { d: -6, t: '18:30' }, durationMin: 16, wrong: 2 },
+  ],
+};
+
+/**
+ * A mock exam is assembled from the course's own question bank (unit quizzes + practice sets),
+ * balanced across units, under exam conditions. It never counts toward the grade.
+ */
+function buildMockExam(courseId: ID, db: Db): Db['assessments'][string] | undefined {
+  const course = db.courses[courseId];
+  const sources = content.assessments.filter((a) => a.courseId === courseId);
+  const practice = content.exercises.filter((e) => e.courseId === courseId);
+  const pool = [
+    ...sources.flatMap((a) => a.questions.map((q) => ({ q, unitId: a.chapterId }))),
+    ...practice.flatMap((e) => e.questions.map((q) => ({ q, unitId: undefined as ID | undefined }))),
+  ];
+  if (!course || pool.length < 8) return undefined;
+
+  // deterministic shuffle, then round-robin over units so every unit is represented
+  const rand = prng(hash(courseId));
+  const shuffled = pool.map((x) => ({ x, r: rand() })).sort((a, b) => a.r - b.r).map((o) => o.x);
+  const byUnit = new Map<string, typeof shuffled>();
+  for (const item of shuffled) byUnit.set(item.unitId ?? '', [...(byUnit.get(item.unitId ?? '') ?? []), item]);
+  const size = Math.min(15, pool.length);
+  const picked: typeof shuffled = [];
+  while (picked.length < size) {
+    for (const list of byUnit.values()) {
+      const next = list.shift();
+      if (next && picked.length < size) picked.push(next);
+    }
+  }
+  const unitOrder = (u?: ID) => (u ? course.chapters.findIndex((c) => c.id === u) : 99);
+  picked.sort((a, b) => unitOrder(a.unitId) - unitOrder(b.unitId));
+
+  const suffix = courseId.replace(/^c-/, '');
+  const id = `mock-${suffix}`;
+  const subject = subjectName[course.subject];
+  const minutes = Math.max(10, Math.round((size * 75) / 300) * 5);
+  return {
+    id,
+    courseId,
+    kind: 'mock',
+    title: subject ? L(`${subject.en} Mock Exam`, `امتحان تجريبي في ${subject.ar}`) : L(`Mock Exam: ${course.title.en}`, `امتحان تجريبي: ${course.title.ar}`),
+    description: L(
+      `A full practice paper for ${course.title.en}: ${size} questions drawn from every unit, under real exam conditions.`,
+      `ورقة تدريبية كاملة لمادة ${course.title.ar}: ${size} سؤالاً من جميع الوحدات وفي ظروف الامتحان الحقيقي.`,
+    ),
+    instructions: [
+      L('Sit the mock in one go, without your notes, as you would in the real exam.', 'أدِّ الامتحان دفعة واحدة ومن دون ملاحظاتك، كما في الامتحان الحقيقي.'),
+      L('The timer starts when you begin and cannot be paused.', 'يبدأ المؤقّت عند البدء ولا يمكن إيقافه.'),
+      L('Your result is for practice only and does not affect your grades.', 'نتيجتك للتدريب فقط ولا تؤثر في علاماتك.'),
+      L('You can repeat the mock as many times as you like and review every answer afterwards.', 'يمكنك إعادة الامتحان التجريبي متى شئت ومراجعة كل إجابة بعده.'),
+    ],
+    timeLimitSec: minutes * 60,
+    passPercent: 60,
+    maxAttempts: 99,
+    xp: 30,
+    questions: picked.map(({ q, unitId }, i) => ({ ...clone(q), id: `${id}-q${i + 1}`, unitId })),
+  };
 }
 
 /** "Learner currently taking an examination": a timed quiz that is under way with three answers saved. */

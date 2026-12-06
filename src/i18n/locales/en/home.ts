@@ -13,6 +13,7 @@ export default {
   streak_other: '{count}-day learning streak',
   now: {
     quizInProgress: 'Quiz in progress',
+    mockInProgress: 'Mock exam in progress',
     examInProgress: 'National exam in progress',
     answered: '{done} of {total} answered',
     resumeQuiz: 'Resume quiz',
@@ -37,6 +38,14 @@ export default {
     summary_other: '{mastery}% average mastery · {count} exams taken',
     start_one: 'Start with the diagnostic test · {count} exam available',
     start_other: 'Start with the diagnostic test · {count} exams available',
+  },
+  community: {
+    title: 'Community',
+    groups_one: '{count} study group · chat with all students',
+    groups_other: '{count} study groups · chat with all students',
+    invitations_one: '{count} invitation to a study group',
+    invitations_other: '{count} invitations to study groups',
+    empty: 'Create a study group or chat with all students',
   },
   recent: { title: 'Recent activity', empty: 'Your activity will appear here once you start learning.' },
   leaderboard: { title: 'Class leaderboard' },

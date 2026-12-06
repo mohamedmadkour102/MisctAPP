@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Award, Check, CheckCircle2, ClipboardCheck, Dumbbell, LockOpen, RotateCcw, Timer, X } from 'lucide-react';
-import { Badge, Button, Dialog, EmptyState, NavBar, Notice, Screen, SectionHeader, Skeleton, StatRing, StateSwitch, StickyFooter, cn, useAction, useScreenState } from '@/components';
-import { assessmentState } from '@/data/derive';
+import { Badge, Button, Dialog, EmptyState, MeterRow, NavBar, Notice, Screen, SectionHeader, Skeleton, StatRing, StateSwitch, StickyFooter, cn, useAction, useScreenState } from '@/components';
+import { assessmentState, unitBreakdown } from '@/data/derive';
 import { useFmt, useL, useT } from '@/i18n';
 import { useDb } from '@/state/db';
 import { attemptNumber, attemptRef, secondsTaken, unlockedBy } from './logic';
@@ -28,6 +28,8 @@ export function AttemptResultScreen() {
   const assessment = attempt?.kind === 'assessment' ? db.assessments[attempt.refId] : undefined;
   const state = useMemo(() => (assessment ? assessmentState(db, assessment) : undefined), [db, assessment]);
   const unlocked = useMemo(() => (attempt ? unlockedBy(db, attempt) : undefined), [db, attempt]);
+  const isMock = assessment?.kind === 'mock';
+  const units = useMemo(() => (attempt && isMock ? unitBreakdown(db, attempt) : []), [db, attempt, isMock]);
 
   if (!attempt || !ref) {
     return (
@@ -58,8 +60,10 @@ export function AttemptResultScreen() {
   const sub = isExercise
     ? t(percent >= 80 ? 'tasks.result.exerciseHigh' : percent >= 50 ? 'tasks.result.exerciseMid' : 'tasks.result.exerciseLow')
     : passed
-      ? t('tasks.result.passedBody', { pass: fmt.pct(assessment?.passPercent ?? 0) })
-      : state && state.attemptsLeft > 0
+      ? t(isMock ? 'tasks.mock.resultPassed' : 'tasks.result.passedBody', { pass: fmt.pct(assessment?.passPercent ?? 0) })
+      : isMock
+        ? t('tasks.mock.resultBelow', { pass: fmt.pct(assessment?.passPercent ?? 0) })
+        : state && state.attemptsLeft > 0
         ? t('tasks.result.failedBody', { pass: fmt.pct(assessment?.passPercent ?? 0), left: t('tasks.attemptsLeft', { count: state.attemptsLeft }) })
         : t('tasks.result.failedBodyNoAttempts', { pass: fmt.pct(assessment?.passPercent ?? 0) });
 
@@ -78,7 +82,7 @@ export function AttemptResultScreen() {
     navigate(runnerPath('assessment', attempt.refId));
   };
 
-  const retakeLabel = isExercise ? t('tasks.exercise.again') : retakeRunning ? t('tasks.assessment.resume') : t('tasks.assessment.retake');
+  const retakeLabel = isExercise ? t('tasks.exercise.again') : retakeRunning ? t('tasks.assessment.resume') : t(isMock ? 'tasks.mock.again' : 'tasks.assessment.retake');
 
   return (
     <Screen
@@ -180,6 +184,30 @@ export function AttemptResultScreen() {
           </Notice>
         )}
 
+        {/* Mock exams: where the marks were won and lost, unit by unit */}
+        {isMock && (
+          <>
+            <Notice tone="info" icon={ClipboardCheck}>
+              {t('tasks.mock.resultNote')}
+            </Notice>
+            {units.length > 1 && (
+              <section className="space-y-2">
+                <SectionHeader title={t('tasks.mock.byUnit')} />
+                <div className="rounded-card border border-line bg-surface px-4 py-1.5">
+                  {units.map((u) => (
+                    <MeterRow key={u.unitId ?? 'general'} label={u.title ? L(u.title) : t('tasks.mock.generalPractice')} value={u.percent} hint={t('tasks.mock.unitScore', { correct: u.correct, total: u.total })} />
+                  ))}
+                </div>
+                {units.some((u) => u.percent < 60) && course && (
+                  <Button size="sm" variant="tonal" onClick={() => navigate(`/learning/course/${course.id}`)}>
+                    {t('tasks.mock.reviseWeak')}
+                  </Button>
+                )}
+              </section>
+            )}
+          </>
+        )}
+
         {/* Per-question strip */}
         <section className="space-y-3">
           <SectionHeader title={t('tasks.result.breakdown')} action={t('tasks.result.reviewShort')} onAction={() => navigate(reviewPath)} />
@@ -217,7 +245,7 @@ export function AttemptResultScreen() {
           onConfirm={confirmRetake}
           loading={begin.pending}
         >
-          <p className="tnum rounded-card bg-sunken p-3 text-caption text-ink2">{t('tasks.assessment.confirmAttempt', { n: state.attemptsUsed + 1, max: assessment.maxAttempts })}</p>
+          <p className="tnum rounded-card bg-sunken p-3 text-caption text-ink2">{isMock ? t('tasks.mock.confirmSitting', { n: state.attemptsUsed + 1 }) : t('tasks.assessment.confirmAttempt', { n: state.attemptsUsed + 1, max: assessment.maxAttempts })}</p>
         </Dialog>
       )}
     </Screen>

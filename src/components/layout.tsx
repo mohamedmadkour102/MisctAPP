@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bell, BookOpen, CalendarDays, ChartColumn, House, UserRound, WifiOff, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Bell, BookOpen, CalendarDays, ChartColumn, House, UserRound, UsersRound, WifiOff, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useL, useT } from '@/i18n';
 import { useDemo, type ForcedState } from '@/state/demo';
 import { useDb } from '@/state/db';
+import { useCommunityUnread } from '@/features/community/store';
 import { Avatar, EmptyState, ErrorState, IconButton, RestrictedState, SkeletonList } from './ui';
 import { toast } from './overlays';
 
@@ -95,12 +96,14 @@ export function BrandBar({ title, actions }: { title?: string; actions?: ReactNo
   const navigate = useNavigate();
   const learner = useDb((s) => s.learner);
   const unread = useDb((s) => s.notifications.reduce((n, x) => n + (x.read ? 0 : 1), 0));
+  const communityUnread = useCommunityUnread();
   return (
     <header className="shrink-0 bg-bar pt-safe text-white">
       <div className="flex h-14 items-center gap-2 ps-4 pe-1.5">
         <div className="min-w-0 flex-1">{title ? <h1 className="truncate text-title font-bold">{title}</h1> : <Logo />}</div>
         {actions}
-        <IconButton icon={Bell} tone="on" label={t('common.notifications')} badge={unread} onClick={() => navigate('/notifications')} />
+        <IconButton icon={UsersRound} tone="on" label={t('common.community')} badge={communityUnread} onClick={() => navigate('/community')} className="-me-1.5" />
+        <IconButton icon={Bell} tone="on" label={t('common.notifications')} badge={unread} onClick={() => navigate('/notifications')} className="-me-1" />
         <button type="button" aria-label={t('common.profile')} onClick={() => navigate('/account/profile')} className="press grid h-12 w-11 place-items-center rounded-full">
           <Avatar name={L(learner.name)} avatar={learner.avatar} size={32} tone={learner.avatar.kind === 'preset' ? undefined : 'orange'} />
         </button>

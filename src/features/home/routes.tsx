@@ -15,6 +15,7 @@ import {
   Landmark,
   PlayCircle,
   Sparkles,
+  UsersRound,
   Video,
   XCircle,
   type LucideIcon,
@@ -51,6 +52,7 @@ import { bridge } from '@/state/bridge';
 import { useDb } from '@/state/db';
 import { useContinueLearning, useLeaderboard, useOpenTasks, useOverallStats, useSessions } from '@/state/selectors';
 import { YaraChat } from '@/features/yara/YaraChat';
+import { useCommunitySummary } from '@/features/community/store';
 
 const activityIcon: Record<ActivityType, { icon: LucideIcon; tone: 'green' | 'cyan' | 'orange' | 'red' | 'slate' | 'amber' }> = {
   lessonCompleted: { icon: CheckCircle2, tone: 'green' },
@@ -95,7 +97,7 @@ function AttemptBanner({ attempt }: { attempt: Attempt }) {
   return (
     <section className="rounded-card bg-navy p-4 text-white">
       <div className="flex items-center gap-2">
-        <span className="overline !text-white/70">{t('home.now.quizInProgress')}</span>
+        <span className="overline !text-white/70">{t(assessment.kind === 'mock' ? 'home.now.mockInProgress' : 'home.now.quizInProgress')}</span>
         {left != null && (
           <span className="ms-auto">
             <TimerPill seconds={left} onDark />
@@ -172,6 +174,7 @@ function Home() {
   const sessions = useSessions();
   const stats = useOverallStats();
   const board = useLeaderboard('all');
+  const community = useCommunitySummary();
 
   const liveNow = sessions.filter((s) => s.status === 'live');
   const laterToday = sessions.filter((s) => s.status === 'upcoming' && isSameDay(s.startsAt, new Date()));
@@ -311,6 +314,24 @@ function Home() {
               ))}
             </section>
           )}
+
+          {/* Study groups and the student community */}
+          <ListGroup>
+            <ListRow
+              leading={<IconTile icon={UsersRound} tone="cyan" />}
+              title={t('home.community.title')}
+              subtitle={
+                community.invitations
+                  ? t('home.community.invitations', { count: community.invitations })
+                  : community.groups
+                    ? t('home.community.groups', { count: community.groups })
+                    : t('home.community.empty')
+              }
+              trailing={community.unread ? <span className="tnum grid h-6 min-w-[24px] shrink-0 place-items-center rounded-full bg-orange px-1.5 text-micro font-bold text-onaccent">{community.unread}</span> : undefined}
+              chevron
+              onClick={() => navigate('/community')}
+            />
+          </ListGroup>
 
           {/* Progress at a glance */}
           <section className="space-y-3">

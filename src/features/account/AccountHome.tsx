@@ -19,11 +19,13 @@ import {
   Smartphone,
   Ticket,
   type LucideIcon,
+  UsersRound,
 } from 'lucide-react';
 import { Badge, BrandBar, ChevronEnd, Dialog, IconTile, ListGroup, ListRow, Screen, SectionHeader, Skeleton, SkeletonList, StateSwitch, useDisclosure, useScreenState } from '@/components';
 import { useFmt, useL, useT } from '@/i18n';
 import { bridge } from '@/state/bridge';
 import { useDb } from '@/state/db';
+import { useCommunityUnread } from '@/features/community/store';
 import { useOverallStats } from '@/state/selectors';
 import { useSession } from '@/state/session';
 import { useSettings } from '@/state/settings';
@@ -69,6 +71,7 @@ export function AccountHome() {
   const downloadsMb = useDb((s) => s.downloads.reduce((n, x) => n + x.sizeMb, 0));
   const unreadFeedback = useDb((s) => s.feedback.reduce((n, x) => n + (x.read ? 0 : 1), 0));
   const unreadMessages = useDb((s) => s.threads.reduce((n, x) => n + x.unread, 0));
+  const communityUnread = useCommunityUnread();
   const twoFactor = useDb((s) => s.security.twoFactorEnabled);
   const devicesCount = useDb((s) => s.devices.length);
   const openTickets = useDb((s) => s.tickets.reduce((n, x) => n + (x.status === 'closed' ? 0 : 1), 0));
@@ -140,6 +143,7 @@ export function AccountHome() {
               badge={unreadMessages ? t('account.home.newCount', { n: unreadMessages }) : undefined}
               onClick={() => navigate('/teachers/messages')}
             />
+            <MenuRow icon={UsersRound} tone="cyan" title={t('common.community')} badge={communityUnread ? t('account.home.newCount', { n: communityUnread }) : undefined} onClick={() => navigate('/community')} />
             {showNational && <MenuRow icon={GraduationCap} tone="navy" title={t('account.home.national')} onClick={() => navigate('/national')} />}
             <MenuRow
               icon={Award}

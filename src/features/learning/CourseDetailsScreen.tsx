@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ArrowRight, Award, Check, CheckCircle2, ClipboardCheck, FlaskConical, GraduationCap, Lock, MessageCircle, PartyPopper, Play, RotateCcw, SearchX } from 'lucide-react';
+import { ArrowRight, Award, Check, CheckCircle2, ClipboardCheck, FlaskConical, GraduationCap, Lock, MessageCircle, PartyPopper, Play, RotateCcw, ScrollText, SearchX } from 'lucide-react';
 import {
   AssessmentStatusBadge,
   Avatar,
@@ -139,6 +139,8 @@ export function CourseDetailsScreen() {
   const { units, progress, next, remainingSec, grade, certificate, teacher } = model;
   const completed = progress.status === 'completed';
   const handsOn = course.handsOn;
+  const mock = derive.mockExams(db).find((m) => m.courseId === course.id);
+  const mockBest = mock ? derive.bestAttempt(db, mock.id) : undefined;
   const handsOnDone = handsOn ? handsOn.steps.filter((s) => handsOn.doneStepIds.includes(s.id)).length : 0;
 
   const nextChapterId = next?.type === 'lesson' ? next.lesson.chapterId : next?.assessment.chapterId;
@@ -322,6 +324,26 @@ export function CourseDetailsScreen() {
               );
             })}
           </section>
+
+          {/* Mock exam: full practice paper for this course */}
+          {mock && (
+            <section className="space-y-3">
+              <SectionHeader title={t('learning.course.mock')} />
+              <ListGroup>
+                <ListRow
+                  leading={<IconTile icon={ScrollText} tone={mockBest ? (mockBest.passed ? 'green' : 'red') : 'orange'} />}
+                  title={L(mock.title)}
+                  subtitle={
+                    mockBest
+                      ? t('learning.course.mockBest', { score: fmt.pct(mockBest.scorePercent ?? 0) })
+                      : `${t('common.questionsCount', { count: mock.questions.length })} · ${fmt.duration(mock.timeLimitSec)} · ${t('learning.course.mockNoGrade')}`
+                  }
+                  chevron
+                  onClick={() => navigate(`/learning/assessment/${mock.id}`)}
+                />
+              </ListGroup>
+            </section>
+          )}
 
           {/* Hands-on activity */}
           {handsOn && (

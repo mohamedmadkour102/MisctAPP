@@ -3,6 +3,7 @@ export default {
   tabs: { home: 'الرئيسية', learning: 'تعلّمي', calendar: 'الجدول', progress: 'تقدّمي', account: 'حسابي' },
   mainNav: 'التنقل الرئيسي',
   notifications: 'الإشعارات',
+  community: 'المجتمع',
   profile: 'الملف الشخصي',
 
   search: 'بحث',

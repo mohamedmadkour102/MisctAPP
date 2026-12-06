@@ -7,6 +7,16 @@ product locally — there is no backend, no real authentication and no network c
 It implements the full product vision of the learner app blueprint, including the learner-facing features
 that the backend does not serve yet (listed in [`ASSUMPTIONS.md`](./ASSUMPTIONS.md)).
 
+## What is in it
+
+Sign-in · Home · notifications · YARA assistant · teacher feedback and messages · courses and catalogue ·
+lesson player (with an interactive lesson) · live classes and the classroom companion · assignments ·
+quizzes · practice exercises · **mock exams** (a full timed practice paper per course, built from its
+question bank, never counted in grades, with a result per unit) · calendar · progress, grades, attendance,
+XP, leaderboard · certificates · account, settings, security, support · national exams · **community**
+(study groups created with classmates around an assignment — chat, shared plan, shared files — and open,
+teacher-moderated spaces where all students chat).
+
 ## Run it
 
 ```bash
@@ -102,6 +112,15 @@ Not yet exercised by hand (the screens render and passed the sweep, the interact
 clicked through): certificate download / share / verify, note editing and sharing, two-factor set-up,
 support tickets, calendar event sheet, gap practice, challenges, guidance details, reference reading,
 whiteboard drawing, session expiry. Not tested: real phones, Safari/Firefox, a screen reader pass.
+
+### Added 2026-12-06 (client feedback)
+
+Community and course mock exams. Checked: type-check, audit script and build pass; the new routes were swept
+at 360px in Arabic/dark/130% (new learner) and English/light (overdue); walked by hand — creating a study
+group from an assignment (classmates join and reply, the assignment screen then shows the group), the group
+plan, an open space, the mock exam list, intro and a past result with its per-unit breakdown. Not clicked
+through: sitting a mock exam to the end (it uses the quiz runner that was tested), group info actions
+(add members, rename, leave, report), liking / replying / reporting in a space, accepting an invitation.
 
 ## Known limitations
 

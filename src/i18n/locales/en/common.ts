@@ -3,6 +3,7 @@ export default {
   tabs: { home: 'Home', learning: 'Learning', calendar: 'Calendar', progress: 'Progress', account: 'Account' },
   mainNav: 'Main navigation',
   notifications: 'Notifications',
+  community: 'Community',
   profile: 'Profile',
 
   // actions

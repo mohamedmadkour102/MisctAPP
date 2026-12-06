@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AlertTriangle, Check, Clock, FileText, Hourglass, Link2, MessageSquare, RotateCcw, Send } from 'lucide-react';
+import { AlertTriangle, Check, Clock, FileText, Hourglass, Link2, MessageSquare, RotateCcw, Send, UsersRound } from 'lucide-react';
 import {
   AssignmentStatusBadge,
   Avatar,
@@ -37,6 +37,7 @@ import { useFmt, useL, useT } from '@/i18n';
 import { DAY } from '@/lib/time';
 import { openThread, submitAssignment } from '@/state/actions';
 import { useDb } from '@/state/db';
+import { useGroupForAssignment } from '@/features/community/store';
 import { emptyDraft, useDrafts } from './drafts';
 import { isHttpUrl, normalizeUrl } from './logic';
 import { FactGrid, NumberedList, joinDot } from './shared';
@@ -61,6 +62,7 @@ export function AssignmentScreen() {
   const feedbackId = assignment?.grade?.feedbackId;
   const feedback = useDb((s) => (feedbackId ? s.feedback.find((f) => f.id === feedbackId) : undefined));
   const screen = useScreenState('tasks.assignment');
+  const group = useGroupForAssignment(id);
 
   const draft = useDrafts((s) => s.drafts[id]) ?? emptyDraft;
   const patchDraft = useDrafts((s) => s.patch);
@@ -345,6 +347,28 @@ export function AssignmentScreen() {
               ))}
             </div>
             <p className="text-caption text-ink3">{t('tasks.assignment.resourcesHint')}</p>
+          </section>
+        )}
+
+        {/* Work on it with classmates */}
+        {status !== 'graded' && (
+          <section className="space-y-3">
+            <SectionHeader title={t('tasks.assignment.groupTitle')} />
+            <ListGroup>
+              <ListRow
+                leading={
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-ctl bg-tint-cyan text-cyan-ink">
+                    <UsersRound size={20} aria-hidden />
+                  </span>
+                }
+                title={group ? group.name : t('tasks.assignment.groupCreate')}
+                subtitle={group ? t('tasks.assignment.groupMembers', { count: group.memberCount }) : t('tasks.assignment.groupCreateBody')}
+                unread={!!group?.unread}
+                chevron
+                onClick={() => navigate(group ? `/community/groups/${group.id}` : `/community/groups/new?assignment=${assignment.id}`)}
+              />
+            </ListGroup>
+            <p className="text-caption text-ink3">{t('tasks.assignment.groupNote')}</p>
           </section>
         )}
 

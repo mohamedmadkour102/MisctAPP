@@ -172,6 +172,8 @@ export interface Question {
   pairs?: MatchPair[];
   explanation: LText;
   hint?: LText;
+  /** Chapter (unit) the question belongs to — set on mock-exam questions for the per-unit breakdown. */
+  unitId?: ID;
 }
 
 export interface Assessment {
@@ -179,7 +181,8 @@ export interface Assessment {
   courseId: ID;
   chapterId?: ID;
   title: LText;
-  kind: 'quiz' | 'test' | 'exam';
+  /** mock = a full practice exam built from the course question bank; it never counts toward grades. */
+  kind: 'quiz' | 'test' | 'exam' | 'mock';
   description: LText;
   instructions: LText[];
   timeLimitSec: number;

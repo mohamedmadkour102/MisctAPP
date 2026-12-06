@@ -70,6 +70,8 @@ export function AssessmentIntroScreen() {
   const teacher = course ? db.teachers[course.teacherId] : undefined;
   const unit = chapterOf(course, assessment.chapterId);
   const kind = t(`tasks.kind.${assessment.kind}`);
+  const isMock = assessment.kind === 'mock';
+  const listPath = `/learning/tasks?view=${isMock ? 'mocks' : 'quizzes'}`;
   const total = assessment.questions.length;
   const totalPoints = assessment.questions.reduce((n, q) => n + q.points, 0);
   const best = state.best;
@@ -104,13 +106,13 @@ export function AssessmentIntroScreen() {
   } else if (s === 'failed') {
     footer = (
       <Button block icon={RotateCcw} onClick={() => setConfirmOpen(true)}>
-        {t('tasks.assessment.retake')}
+        {t(isMock ? 'tasks.mock.sitAgain' : 'tasks.assessment.retake')}
       </Button>
     );
   } else if (s === 'passed' && state.canStart) {
     footer = (
       <Button block variant="outline" icon={RotateCcw} onClick={() => setConfirmOpen(true)}>
-        {t('tasks.assessment.retakeImprove')}
+        {t(isMock ? 'tasks.mock.sitAgain' : 'tasks.assessment.retakeImprove')}
       </Button>
     );
   } else if (s !== 'passed') {
@@ -123,7 +125,7 @@ export function AssessmentIntroScreen() {
 
   return (
     <Screen
-      bar={<NavBar title={kind} subtitle={course ? L(course.title) : undefined} fallback="/learning/tasks?view=quizzes" />}
+      bar={<NavBar title={kind} subtitle={course ? L(course.title) : undefined} fallback={listPath} />}
       footer={screen.state === 'ready' && footer ? <StickyFooter>{footer}</StickyFooter> : undefined}
     >
       <StateSwitch {...screen} skeleton={<SkeletonDetail />}>
@@ -148,6 +150,12 @@ export function AssessmentIntroScreen() {
             </button>
           )}
         </section>
+
+        {isMock && (
+          <Notice tone="info" icon={ClipboardCheck} title={t('tasks.mock.practiceTitle')}>
+            {t('tasks.mock.practiceBody')}
+          </Notice>
+        )}
 
         {/* State */}
         {s === 'inProgress' && running && (
@@ -183,12 +191,17 @@ export function AssessmentIntroScreen() {
             )}
           </Notice>
         )}
-        {s === 'failed' && (
+        {s === 'failed' && !isMock && (
           <Notice tone="warning" icon={RotateCcw} title={t('tasks.assessment.failedTitle')}>
             {t('tasks.assessment.failedBody', { pass: fmt.pct(assessment.passPercent), left: t('tasks.attemptsLeft', { count: state.attemptsLeft }) })}
           </Notice>
         )}
-        {s === 'passed' && (
+        {s === 'failed' && isMock && (
+          <Notice tone="warning" icon={RotateCcw} title={t('tasks.mock.belowTitle')}>
+            {t('tasks.mock.belowBody', { pass: fmt.pct(assessment.passPercent) })}
+          </Notice>
+        )}
+        {s === 'passed' && !isMock && (
           <Notice tone="success" icon={CheckCircle2} title={t('tasks.assessment.passedTitle')}>
             {t(state.canStart ? 'tasks.assessment.passedBodyRetake' : 'tasks.assessment.passedBody')}
           </Notice>
@@ -227,12 +240,16 @@ export function AssessmentIntroScreen() {
               { label: t('tasks.assessment.factQuestions'), value: total },
               { label: t('tasks.assessment.factTime'), value: fmt.duration(assessment.timeLimitSec) },
               { label: t('tasks.assessment.factPass'), value: fmt.pct(assessment.passPercent) },
-              { label: t('common.attempts'), value: t('tasks.assessment.attemptsUsed', { used: state.attemptsUsed, max: assessment.maxAttempts }) },
+              { label: t('common.attempts'), value: isMock ? t('tasks.mock.sittings', { count: state.attemptsUsed }) : t('tasks.assessment.attemptsUsed', { used: state.attemptsUsed, max: assessment.maxAttempts }) },
               { label: t('tasks.assessment.factPoints'), value: totalPoints },
               { label: t('tasks.assessment.factXp'), value: t('common.xpGain', { n: assessment.xp }) },
             ]}
           />
-          {state.attemptsLeft > 0 && s !== 'locked' && <p className="text-caption text-ink3">{joinDot([t('tasks.attemptsLeft', { count: state.attemptsLeft }), t('tasks.assessment.bestCounts')])}</p>}
+          {isMock ? (
+            <p className="text-caption text-ink3">{t('tasks.mock.unlimited')}</p>
+          ) : (
+            state.attemptsLeft > 0 && s !== 'locked' && <p className="text-caption text-ink3">{joinDot([t('tasks.attemptsLeft', { count: state.attemptsLeft }), t('tasks.assessment.bestCounts')])}</p>
+          )}
         </section>
 
         {assessment.instructions.length > 0 && (
@@ -274,7 +291,7 @@ export function AssessmentIntroScreen() {
         onConfirm={onStart}
         loading={begin.pending}
       >
-        <p className="tnum rounded-card bg-sunken p-3 text-caption text-ink2">{t('tasks.assessment.confirmAttempt', { n: state.attemptsUsed + 1, max: assessment.maxAttempts })}</p>
+        <p className="tnum rounded-card bg-sunken p-3 text-caption text-ink2">{isMock ? t('tasks.mock.confirmSitting', { n: state.attemptsUsed + 1 }) : t('tasks.assessment.confirmAttempt', { n: state.attemptsUsed + 1, max: assessment.maxAttempts })}</p>
       </Dialog>
     </Screen>
   );

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CalendarClock, CheckCircle2, ClipboardCheck, Dumbbell, FileText, Lock, Play } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ClipboardCheck, Dumbbell, FileText, Landmark, Lock, Play, ScrollText } from 'lucide-react';
 import {
   AssessmentStatusBadge,
   AssignmentStatusBadge,
@@ -26,14 +26,15 @@ import { assessmentState, assignmentStatus, bestAttempt, submittedAttempts, type
 import type { Assessment, Assignment, AssignmentStatus, Attempt, Course, Db, Exercise } from '@/data/types';
 import { useFmt, useL, useT, type Fmt, type TFn } from '@/i18n';
 import { DAY } from '@/lib/time';
+import { bridge } from '@/state/bridge';
 import { submitAttempt } from '@/state/actions';
 import { useDb } from '@/state/db';
 import { lockReason } from './logic';
 import { countAnswered } from './questions';
 import { TaskListRow, joinDot } from './shared';
 
-type View = 'assignments' | 'quizzes' | 'exercises';
-const VIEWS: View[] = ['assignments', 'quizzes', 'exercises'];
+type View = 'assignments' | 'quizzes' | 'mocks' | 'exercises';
+const VIEWS: View[] = ['assignments', 'quizzes', 'mocks', 'exercises'];
 
 interface AssignmentItem {
   a: Assignment;
@@ -63,6 +64,8 @@ interface Model {
   locked: QuizItem[];
   quizzesTotal: number;
   quizzesOpen: number;
+  mocks: QuizItem[];
+  mocksNew: number;
   exercises: ExerciseItem[];
   exercisesOpen: number;
 }
@@ -86,12 +89,15 @@ function buildModel(db: Db): Model {
   assignments.graded.sort((x, y) => (lastAt(x) < lastAt(y) ? 1 : -1));
 
   const quizzes: QuizItem[] = [];
+  const mocks: QuizItem[] = [];
   for (const a of Object.values(db.assessments)) {
     const course = courseOf(a.courseId);
     if (!course) continue;
     const state = assessmentState(db, a, now);
-    quizzes.push({ a, state, course, gate: state.status === 'locked' ? lockReason(db, a).gate : undefined });
+    if (a.kind === 'mock') mocks.push({ a, state, course });
+    else quizzes.push({ a, state, course, gate: state.status === 'locked' ? lockReason(db, a).gate : undefined });
   }
+  mocks.sort((x, y) => db.courseOrder.indexOf(x.course.id) - db.courseOrder.indexOf(y.course.id));
   const when = (q: QuizItem) => q.a.dueAt ?? q.a.scheduledAt ?? '9999';
   const order = (q: QuizItem) => db.courseOrder.indexOf(q.course.id) * 100 + q.course.chapters.findIndex((c) => c.id === q.a.chapterId);
   const resume = quizzes.filter((q) => q.state.status === 'inProgress');
@@ -117,6 +123,8 @@ function buildModel(db: Db): Model {
     locked,
     quizzesTotal: quizzes.length,
     quizzesOpen: resume.length + toTake.filter((q) => q.state.canStart).length,
+    mocks,
+    mocksNew: mocks.filter((m) => m.state.attemptsUsed === 0 && m.state.status !== 'inProgress').length,
     exercises,
     exercisesOpen: exercises.filter((x) => x.tries === 0).length,
   };
@@ -131,7 +139,7 @@ export function TasksTab() {
   const model = useMemo(() => buildModel(db), [db]);
   const requested = params.get('view');
   const view: View = VIEWS.find((v) => v === requested) ?? (model.resume.length ? 'quizzes' : 'assignments');
-  const counts: Record<View, number> = { assignments: model.assignmentsOpen, quizzes: model.quizzesOpen, exercises: model.exercisesOpen };
+  const counts: Record<View, number> = { assignments: model.assignmentsOpen, quizzes: model.quizzesOpen, mocks: 0, exercises: model.exercisesOpen };
 
   return (
     <>
@@ -145,6 +153,7 @@ export function TasksTab() {
       <StateSwitch {...screen} skeleton={<SkeletonList rows={5} />}>
         {view === 'assignments' && <AssignmentsView model={model} />}
         {view === 'quizzes' && <QuizzesView model={model} />}
+        {view === 'mocks' && <MocksView model={model} />}
         {view === 'exercises' && <ExercisesView model={model} />}
       </StateSwitch>
     </>
@@ -342,6 +351,67 @@ function QuizzesView({ model }: { model: Model }) {
           <SectionHeader title={t('tasks.tab.groupLocked')} count={model.locked.length} />
           <QuizRows items={model.locked} />
         </section>
+      )}
+    </>
+  );
+}
+
+/* ───────────── Mock exams ───────────── */
+
+function MocksView({ model }: { model: Model }) {
+  const t = useT();
+  const L = useL();
+  const fmt = useFmt();
+  const navigate = useNavigate();
+  const national = bridge.nationalSummary?.();
+  const running = model.mocks.filter((m) => m.state.status === 'inProgress');
+  const rest = model.mocks.filter((m) => m.state.status !== 'inProgress');
+
+  if (!model.mocks.length) {
+    return <EmptyState icon={ScrollText} title={t('tasks.mock.emptyTitle')} body={t('tasks.mock.emptyBody')} actionLabel={t('tasks.tab.goCourses')} onAction={() => navigate('/learning/courses')} />;
+  }
+
+  return (
+    <>
+      <Notice tone="info" icon={ScrollText} title={t('tasks.mock.introTitle')}>
+        {t('tasks.mock.introBody')}
+      </Notice>
+      {running.map((item) => (
+        <ResumeCard key={item.a.id} item={item} />
+      ))}
+      <section className="space-y-3">
+        <SectionHeader title={t('tasks.mock.groupCourses')} count={rest.length} />
+        <ListGroup>
+          {rest.map((item) => {
+            const { a, state, course } = item;
+            const tried = state.attemptsUsed > 0;
+            const best = state.best?.scorePercent ?? 0;
+            const last = state.last?.scorePercent ?? 0;
+            return (
+              <TaskListRow
+                key={a.id}
+                leading={<IconTile icon={ScrollText} tone={!tried ? 'orange' : state.best?.passed ? 'green' : 'red'} />}
+                title={L(a.title)}
+                context={L(course.title)}
+                meta={joinDot([t('common.questionsCount', { count: a.questions.length }), fmt.duration(a.timeLimitSec), t('tasks.mock.unitsCovered', { n: new Set(a.questions.map((q) => q.unitId ?? '')).size })])}
+                badge={<Badge tone={tried ? 'neutral' : 'brand'}>{t(tried ? 'tasks.mock.again' : 'tasks.mock.start')}</Badge>}
+                note={tried ? joinDot([t('tasks.tab.best', { score: fmt.pct(best) }), t('tasks.mock.lastScore', { score: fmt.pct(last) }), t('tasks.mock.sittings', { count: state.attemptsUsed })]) : t('tasks.mock.notTried')}
+                noteTone={!tried ? 'neutral' : state.best?.passed ? 'success' : 'warning'}
+                onClick={() => navigate(`/learning/assessment/${a.id}`)}
+              />
+            );
+          })}
+        </ListGroup>
+      </section>
+      {national?.available && (
+        <ListGroup>
+          <TaskListRow
+            leading={<IconTile icon={Landmark} tone="navy" />}
+            title={t('tasks.mock.nationalTitle')}
+            context={t('tasks.mock.nationalBody', { count: national.examsAvailable })}
+            onClick={() => navigate('/national/exams')}
+          />
+        </ListGroup>
       )}
     </>
   );

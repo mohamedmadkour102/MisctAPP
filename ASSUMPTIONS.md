@@ -14,6 +14,16 @@ Each one is isolated so it can be changed without touching the screens.
 | 5 | **Guardian role is a separate app.** The role chooser shows Guardian and Teacher as "opens in another app". | Blueprint question 7. | `RoleSelect` in `src/features/auth/routes.tsx` |
 | 6 | **Live classes open in the meeting tool; the app is a companion** (chat, polls, raise hand, slides, board, attendance). The prototype simulates the join and the room. | Matches the backend (`meetUrl` + `LiveClassroomHub`). Blueprint question 4. | `src/features/live/` |
 
+## Added after the first client review
+
+| # | Decision | Why | Where to change |
+|---|---|---|---|
+| A1 | **Community is reached from an icon in the app bar** (with an unread badge), plus Home, Account and the assignment screen — not a sixth tab. | The bottom navigation stays at the five destinations of the blueprint. | `BrandBar` in `src/components/layout.tsx` |
+| A2 | **Study groups are for planning and discussion; every student still submits their own work.** Stated in the group, the plan and the assignment screen. | Group work must not turn into copied submissions. | `src/features/community/` |
+| A3 | **Open spaces are teacher-moderated**, with community guidelines accepted once, and a report action on every message and group. | A school product needs visible safeguarding. | `src/features/community/shared.tsx` |
+| A4 | **Course mock exams are assembled from the course's own question bank** (unit quizzes + practice sets), balanced across units, timed, unlimited sittings, and never part of the grade or the gradebook. | "So the student can practise" — practice must be safe to fail. | `buildMockExam` in `src/data/build.ts` |
+| A5 | Neither feature exists in the backend today; both are product proposals shown with simulated classmates and data. | — | — |
+
 ## Features shown that the backend does not serve to learners yet (blueprint gaps)
 
 | Gap | In the prototype |

@@ -9,7 +9,7 @@ import type { AnyShellCommand } from '@/state/sync';
 
 const scenarios: ScenarioId[] = ['active', 'new', 'high', 'overdue', 'exam', 'completed'];
 const forcedStates: ForcedState[] = ['none', 'loading', 'empty', 'error', 'offline', 'restricted'];
-const deepLinks = ['/home', '/learning/lesson/l-math-08', '/learning/assignment/asg-math-1', '/learning/assessment/as-math-3', '/learning/live/ls-1', '/teachers/feedback', '/calendar', '/progress/grades', '/progress/certificates', '/national', '/account/notes', '/account/settings/appearance'];
+const deepLinks = ['/home', '/learning/lesson/l-math-08', '/learning/assignment/asg-math-1', '/learning/assessment/as-math-3', '/learning/live/ls-1', '/teachers/feedback', '/community', '/learning/tasks?view=mocks', '/calendar', '/progress/grades', '/progress/certificates', '/national', '/account/notes', '/account/settings/appearance'];
 
 function Group({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (

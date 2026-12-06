@@ -310,6 +310,7 @@ export interface GradeRow {
 export function gradeRows(db: Db): GradeRow[] {
   const rows: GradeRow[] = [];
   for (const a of Object.values(db.assessments)) {
+    if (a.kind === 'mock') continue; // practice only — never part of the grade
     const tries = submittedAttempts(db, a.id);
     const best = bestAttempt(db, a.id);
     if (!best) continue;
@@ -343,6 +344,36 @@ export function gradeRows(db: Db): GradeRow[] {
     rows.push({ id: `g-${n.id}`, type: 'national', title: n.title, at: n.at, percent: n.percent, status: n.passed ? 'passed' : 'failed', link: n.link });
   }
   return rows.sort((x, y) => (x.at < y.at ? 1 : -1));
+}
+
+/** Mock exams of the enrolled courses, in course order. */
+export const mockExams = (db: Db): Assessment[] =>
+  Object.values(db.assessments)
+    .filter((a) => a.kind === 'mock' && db.courses[a.courseId]?.enrollment === 'enrolled')
+    .sort((x, y) => db.courseOrder.indexOf(x.courseId) - db.courseOrder.indexOf(y.courseId));
+
+export interface UnitScore {
+  unitId?: ID;
+  title?: LText;
+  correct: number;
+  total: number;
+  percent: number;
+}
+/** Result of a submitted attempt split by unit (questions carry unitId on mock exams). */
+export function unitBreakdown(db: Db, attempt: Attempt): UnitScore[] {
+  const ref = db.assessments[attempt.refId];
+  if (!ref || !attempt.results) return [];
+  const course = db.courses[ref.courseId];
+  const rows = new Map<string, UnitScore>();
+  for (const q of ref.questions) {
+    const key = q.unitId ?? '';
+    const row = rows.get(key) ?? { unitId: q.unitId, title: course?.chapters.find((c) => c.id === q.unitId)?.title, correct: 0, total: 0, percent: 0 };
+    row.total += 1;
+    if (attempt.results[q.id]) row.correct += 1;
+    rows.set(key, row);
+  }
+  const order = (u: UnitScore) => (u.unitId ? course?.chapters.findIndex((c) => c.id === u.unitId) ?? 98 : 99);
+  return [...rows.values()].map((r) => ({ ...r, percent: Math.round((r.correct / r.total) * 100) })).sort((a, b) => order(a) - order(b));
 }
 
 export const letterGrade = (percent: number) => (percent >= 90 ? 'A' : percent >= 80 ? 'B' : percent >= 70 ? 'C' : percent >= 60 ? 'D' : 'F');
