@@ -53,6 +53,8 @@ import { useDb } from '@/state/db';
 import { useContinueLearning, useLeaderboard, useOpenTasks, useOverallStats, useSessions } from '@/state/selectors';
 import { YaraChat } from '@/features/yara/YaraChat';
 import { useCommunitySummary } from '@/features/community/store';
+import { AREA_META, SECTIONS } from '@/features/lifestyle/kit';
+import { useLifestyleOverview } from '@/features/lifestyle/overview';
 
 const activityIcon: Record<ActivityType, { icon: LucideIcon; tone: 'green' | 'cyan' | 'orange' | 'red' | 'slate' | 'amber' }> = {
   lessonCompleted: { icon: CheckCircle2, tone: 'green' },
@@ -175,6 +177,7 @@ function Home() {
   const stats = useOverallStats();
   const board = useLeaderboard('all');
   const community = useCommunitySummary();
+  const life = useLifestyleOverview();
 
   const liveNow = sessions.filter((s) => s.status === 'live');
   const laterToday = sessions.filter((s) => s.status === 'upcoming' && isSameDay(s.startsAt, new Date()));
@@ -304,6 +307,24 @@ function Home() {
               </ListGroup>
             </section>
           )}
+
+          {/* Life at school beyond lessons */}
+          <section className="space-y-3">
+            <SectionHeader title={t('lifestyle.title')} count={life.waiting || undefined} action={t('lifestyle.home.open')} onAction={() => navigate('/lifestyle')} />
+            <div className="grid grid-cols-3 gap-2 rounded-card border border-line bg-surface p-2">
+              {SECTIONS.map((id) => {
+                const meta = AREA_META[id];
+                const badge = life.sections[id].badge;
+                return (
+                  <button key={id} type="button" onClick={() => navigate(meta.path)} className="press relative flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-ctl px-1 py-2 active:bg-sunken">
+                    <IconTile icon={meta.icon} tone={meta.tone} size={44} />
+                    <span className="text-caption font-semibold text-ink">{t(`lifestyle.section.${id}.name`)}</span>
+                    {badge ? <span className="tnum absolute end-2 top-1.5 grid h-5 min-w-[20px] place-items-center rounded-full bg-orange px-1 text-micro font-bold text-onaccent">{badge}</span> : null}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
           {/* 4 — What is new */}
           {latestFeedback.length > 0 && (

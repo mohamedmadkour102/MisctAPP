@@ -32,7 +32,7 @@ export default {
     title: 'Simulate an event',
     push: 'Send a push notification',
     grade: 'Teacher grades the latest submission',
-    approve: 'School approves the access request',
+    approve: 'School / parent approves pending requests',
     expire: 'Expire the session',
   },
   deepLink: { title: 'Open a deep link', hint: 'What a notification or shared link would open.' },
@@ -41,6 +41,6 @@ export default {
     signInFirst: 'Sign in to the app first.',
     nothing: 'Nothing to send right now.',
     nothingToGrade: 'No submission is waiting for a grade. Submit an assignment first.',
-    nothingToApprove: 'There is no pending access request. Request access to a course first.',
+    nothingToApprove: 'Nothing is waiting. Request access to a course, or send a request to the parent, first.',
   },
 };

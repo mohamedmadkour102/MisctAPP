@@ -24,6 +24,25 @@ Each one is isolated so it can be changed without touching the screens.
 | A4 | **Course mock exams are assembled from the course's own question bank** (unit quizzes + practice sets), balanced across units, timed, unlimited sittings, and never part of the grade or the gradebook. | "So the student can practise" — practice must be safe to fail. | `buildMockExam` in `src/data/build.ts` |
 | A5 | Neither feature exists in the backend today; both are product proposals shown with simulated classmates and data. | — | — |
 
+## Added after the second client review — Lifestyle
+
+The client asked for a new pillar, **Lifestyle**, with six sections (Sports, Health, Culture, Food, Travel,
+Transport), "all to be linked with the parent portal", plus the future idea of partner offers for students.
+
+| # | Decision | Why | Where to change |
+|---|---|---|---|
+| L1 | **Lifestyle is a section on Home (six icons) and a hub at `/lifestyle`**, also listed in Account — not a sixth tab. | Six tabs do not fit a 360px phone with readable labels. If Lifestyle should be a tab, one of the five current ones has to move (Account is already reachable from the avatar in the app bar). | `src/features/home/routes.tsx`, `TabBar` in `src/components/layout.tsx` |
+| L2 | **Sport leads the hub** as the one emphasised card. | The client called sport the most prominent side. | `src/features/lifestyle/hub.tsx` |
+| L3 | **The parent link is simulated from the learner's side only.** Anything the learner cannot settle alone (a paid programme, a trip consent, a wallet top-up, a record correction, a different drop-off) becomes a request; the "parent" approves about 9 seconds later and a push banner arrives. `/lifestyle/parent` shows who is linked, what they see per section, open requests and recent activity. | The parent portal is a separate product; the learner app only needs to show both ends of the link. Real approval times, declines and payments are not modelled. | `src/features/lifestyle/parent.ts` |
+| L4 | **Chats, notes and study groups are stated as not shared with the parent.** | A boundary a teenager will ask about; to be confirmed with the client. | `lifestyle.parent.privacy` |
+| L5 | **Money is in Jordanian dinar** and the school week is Sunday–Thursday, like the rest of the demo data. | Consistency with the seeded school. | `formatMoney` in `src/features/lifestyle/kit.ts` |
+| L6 | **Health shows a school-level medical record** (allergies, vaccinations, clinic visits, measurements, screenings). The learner cannot edit it: corrections go to the parent. | Medical data belongs to the parent and the school nurse; the app must not become a place where a student rewrites it. Storing such data needs a privacy and consent review before any real build. | `src/features/lifestyle/health/` |
+| L7 | **Transport tracking is a drawn route, not a map**, and when no journey is under way it plays the most recent one back, labelled as a replay. | No map provider, GPS feed or bus hardware exists yet; the screen must still work whenever the demo is opened. | `src/features/lifestyle/transport/` |
+| L8 | **Student card & partner offers are a labelled pilot** with invented partner names. | The client described it as a future partnership idea, not a signed programme. | `src/features/lifestyle/perks/` |
+| L9 | **Dated Lifestyle items of the coming week also appear in the Calendar** under a "Lifestyle" filter. | "The planning must appear in front of the student." | `src/features/calendar/CalendarScreen.tsx` |
+| L11 | **Lifestyle state lasts for the day.** Reopened on a later day, each section is seeded again for that day (the rest of the app shifts its dates instead). | Sport, the bus and the canteen follow the school week; shifting dates by whole days would move Thursday's training to a weekend. | `createLifeStore` in `src/features/lifestyle/kit.ts` |
+| L10 | None of this exists in the backend today: cafeteria, clinic, transport, library and trip systems would each be an integration. Every screen runs on invented local data. | — | — |
+
 ## Features shown that the backend does not serve to learners yet (blueprint gaps)
 
 | Gap | In the prototype |

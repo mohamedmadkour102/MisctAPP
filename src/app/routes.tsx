@@ -18,6 +18,7 @@ import { progressRoutes } from '@/features/progress/routes';
 import { accountRoutes } from '@/features/account/routes';
 import { nationalRoutes } from '@/features/national/routes';
 import { communityRoutes } from '@/features/community/routes';
+import { lifestyleRoutes } from '@/features/lifestyle/routes';
 import { DemoPage } from '@/presentation/DemoPage';
 import { NotFound } from './NotFound';
 
@@ -58,6 +59,7 @@ export const routes: RouteObject[] = [
           ...accountRoutes,
           ...nationalRoutes,
           ...communityRoutes,
+          ...lifestyleRoutes,
           { path: '*', element: <NotFound /> },
         ],
       },

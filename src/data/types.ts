@@ -346,12 +346,13 @@ export interface SchoolEvent {
   location?: LText;
 }
 
-export type CalendarKind = 'live' | 'missed' | 'assignment' | 'assessment' | 'school' | 'holiday' | 'exam';
+export type CalendarKind = 'live' | 'missed' | 'assignment' | 'assessment' | 'school' | 'holiday' | 'exam' | 'life';
 /** Derived by selectCalendar() from sessions, assignments, assessments and school events. */
 export interface CalendarItem {
   id: ID;
   kind: CalendarKind;
-  source: { type: 'session' | 'assignment' | 'assessment' | 'school'; id: ID };
+  /** 'lifestyle' items come from the Lifestyle sections (training, trips, meals…), not from the database. */
+  source: { type: 'session' | 'assignment' | 'assessment' | 'school' | 'lifestyle'; id: ID };
   title: LText;
   subtitle?: LText;
   startsAt: ISO;

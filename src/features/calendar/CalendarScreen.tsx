@@ -7,6 +7,7 @@ import { addDays, dayKey, startOfDay, startOfWeek } from '@/lib/time';
 import { derive, useCalendarItems } from '@/state/selectors';
 import { useSettings } from '@/state/settings';
 import { EventSheet } from './EventSheet';
+import { useLifestyleOverview } from '@/features/lifestyle/overview';
 import { applyFilter, filterDot, kindFilters, kindMeta, kindsByDay, noon, type KindFilter } from './kinds';
 import { setCalendarView, useCalendarPrefs, type CalendarView } from './store';
 
@@ -69,7 +70,26 @@ export function CalendarScreen() {
   const L = useL();
   const fmt = useFmt();
   const lang = useLang();
-  const items = useCalendarItems();
+  const base = useCalendarItems();
+  const life = useLifestyleOverview().week;
+  // training sessions, trips, pre-ordered meals… planned in Lifestyle sit next to the school calendar
+  const items = useMemo<CalendarItem[]>(
+    () => [
+      ...base,
+      ...life.map((x) => ({
+        id: `cal-life-${x.section}-${x.id}`,
+        kind: 'life' as const,
+        source: { type: 'lifestyle' as const, id: x.id },
+        title: { en: x.title, ar: x.title },
+        subtitle: x.detail ? { en: x.detail, ar: x.detail } : undefined,
+        startsAt: x.at,
+        endsAt: x.at,
+        allDay: false,
+        link: x.link,
+      })),
+    ],
+    [base, life],
+  );
   const view = useCalendarPrefs((s) => s.view);
   const weekStartsOn = useSettings((s) => s.weekStartsOn);
   const screen = useScreenState('calendar.root');

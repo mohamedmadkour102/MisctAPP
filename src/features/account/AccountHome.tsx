@@ -9,6 +9,7 @@ import {
   Info,
   KeyRound,
   Languages,
+  HeartHandshake,
   LifeBuoy,
   LogOut,
   MessageSquareText,
@@ -26,6 +27,7 @@ import { useFmt, useL, useT } from '@/i18n';
 import { bridge } from '@/state/bridge';
 import { useDb } from '@/state/db';
 import { useCommunityUnread } from '@/features/community/store';
+import { useLifestyleOverview } from '@/features/lifestyle/overview';
 import { useOverallStats } from '@/state/selectors';
 import { useSession } from '@/state/session';
 import { useSettings } from '@/state/settings';
@@ -72,6 +74,7 @@ export function AccountHome() {
   const unreadFeedback = useDb((s) => s.feedback.reduce((n, x) => n + (x.read ? 0 : 1), 0));
   const unreadMessages = useDb((s) => s.threads.reduce((n, x) => n + x.unread, 0));
   const communityUnread = useCommunityUnread();
+  const lifeWaiting = useLifestyleOverview().waiting;
   const twoFactor = useDb((s) => s.security.twoFactorEnabled);
   const devicesCount = useDb((s) => s.devices.length);
   const openTickets = useDb((s) => s.tickets.reduce((n, x) => n + (x.status === 'closed' ? 0 : 1), 0));
@@ -144,6 +147,7 @@ export function AccountHome() {
               onClick={() => navigate('/teachers/messages')}
             />
             <MenuRow icon={UsersRound} tone="cyan" title={t('common.community')} badge={communityUnread ? t('account.home.newCount', { n: communityUnread }) : undefined} onClick={() => navigate('/community')} />
+            <MenuRow icon={HeartHandshake} tone="orange" title={t('lifestyle.title')} badge={lifeWaiting ? t('account.home.newCount', { n: lifeWaiting }) : undefined} onClick={() => navigate('/lifestyle')} />
             {showNational && <MenuRow icon={GraduationCap} tone="navy" title={t('account.home.national')} onClick={() => navigate('/national')} />}
             <MenuRow
               icon={Award}

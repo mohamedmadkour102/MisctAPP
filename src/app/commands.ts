@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { showPush, toast } from '@/components';
 import { translate, pickL } from '@/i18n';
 import { approvePendingRequests, simulateIncomingNotification, simulateTeacherGrading } from '@/state/actions';
+import { answerPendingParentRequests } from '@/features/lifestyle/parent';
 import { resetDemo } from '@/state/db';
 import { useDemo } from '@/state/demo';
 import { useSession } from '@/state/session';
@@ -48,7 +49,12 @@ export function useCommandRunner() {
           break;
         case 'misct:approve':
           if (!signedIn) return toast(t('presentation.toast.signInFirst'));
-          push(approvePendingRequests(), 'presentation.toast.nothingToApprove');
+          {
+            // the school approves course access; the parent answers what waits in the parent portal
+            const answered = answerPendingParentRequests();
+            const note = approvePendingRequests();
+            if (note || !answered) push(note, 'presentation.toast.nothingToApprove');
+          }
           break;
         case 'misct:expire':
           if (signedIn) useSession.getState().expire(location.pathname);

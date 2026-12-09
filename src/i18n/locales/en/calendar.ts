@@ -12,6 +12,7 @@ export default {
     assignment: 'Assignments',
     assessment: 'Assessments',
     school: 'School',
+    life: 'Lifestyle',
   },
   kind: {
     live: 'Live session',
@@ -21,6 +22,7 @@ export default {
     school: 'School event',
     holiday: 'Holiday',
     exam: 'School exam',
+    life: 'Lifestyle',
   },
   agenda: {
     allDay: 'All day',
@@ -49,7 +51,9 @@ export default {
       session: 'Open session',
       assignment: 'Open assignment',
       assessment: 'Open assessment',
+      lifestyle: 'Open in Lifestyle',
     },
+    details: 'Details',
     schoolNote: 'School events are set by your school and are shown for information.',
   },
   phone: {

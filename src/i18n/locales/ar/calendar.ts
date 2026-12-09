@@ -12,6 +12,7 @@ export default {
     assignment: 'الواجبات',
     assessment: 'الاختبارات',
     school: 'المدرسة',
+    life: 'أسلوب الحياة',
   },
   kind: {
     live: 'حصة مباشرة',
@@ -21,6 +22,7 @@ export default {
     school: 'فعالية مدرسية',
     holiday: 'عطلة',
     exam: 'امتحان مدرسي',
+    life: 'أسلوب الحياة',
   },
   agenda: {
     allDay: 'طوال اليوم',
@@ -49,7 +51,9 @@ export default {
       session: 'فتح الحصة',
       assignment: 'فتح الواجب',
       assessment: 'فتح الاختبار',
+      lifestyle: 'فتح في أسلوب الحياة',
     },
+    details: 'التفاصيل',
     schoolNote: 'الفعاليات المدرسية تحدّدها مدرستك وتُعرض هنا للعلم فقط.',
   },
   phone: {

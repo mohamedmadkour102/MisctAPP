@@ -96,8 +96,9 @@ export function EventSheet({ item, onClose }: { item: CalendarItem | null; onClo
 
         <ListGroup>
           <KeyValue label={t('common.date')} value={date} />
-          <KeyValue label={t(instant && src.type !== 'school' ? 'calendar.sheet.due' : 'calendar.sheet.time')} value={<span className="tnum">{time}</span>} />
+          <KeyValue label={t(instant && src.type !== 'school' && src.type !== 'lifestyle' ? 'calendar.sheet.due' : 'calendar.sheet.time')} value={<span className="tnum">{time}</span>} />
           {course && <KeyValue label={t('common.course')} value={L(course.title)} />}
+          {src.type === 'lifestyle' && item.subtitle && <KeyValue label={t('calendar.sheet.details')} value={L(item.subtitle)} />}
           {teacher && <KeyValue label={t('common.teacher')} value={L(teacher.name)} />}
           {event?.location && <KeyValue label={t('calendar.sheet.location')} value={L(event.location)} />}
         </ListGroup>

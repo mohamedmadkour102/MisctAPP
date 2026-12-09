@@ -1,9 +1,9 @@
-import { ClipboardCheck, FileText, GraduationCap, School, TreePalm, Video, VideoOff, type LucideIcon } from 'lucide-react';
+import { ClipboardCheck, FileText, GraduationCap, HeartHandshake, School, TreePalm, Video, VideoOff, type LucideIcon } from 'lucide-react';
 import type { CalendarItem, CalendarKind } from '@/data/types';
 import { addDays, dayKey, startOfDay } from '@/lib/time';
 
-export type KindFilter = 'all' | 'live' | 'assignment' | 'assessment' | 'school';
-export const kindFilters: KindFilter[] = ['all', 'live', 'assignment', 'assessment', 'school'];
+export type KindFilter = 'all' | 'live' | 'assignment' | 'assessment' | 'school' | 'life';
+export const kindFilters: KindFilter[] = ['all', 'live', 'assignment', 'assessment', 'school', 'life'];
 
 interface KindMeta {
   /** Fill class for dots and the marker bar. */
@@ -22,6 +22,7 @@ export const kindMeta: Record<CalendarKind, KindMeta> = {
   school: { dot: 'bg-ink3', icon: School, tile: 'slate', group: 'school' },
   holiday: { dot: 'bg-success', icon: TreePalm, tile: 'green', group: 'school' },
   exam: { dot: 'bg-warning', icon: GraduationCap, tile: 'amber', group: 'school' },
+  life: { dot: 'bg-orange-ink', icon: HeartHandshake, tile: 'orange', group: 'life' },
 };
 
 /** Dot colour shown on a filter chip (the chips double as the legend). */
@@ -30,9 +31,10 @@ export const filterDot: Record<Exclude<KindFilter, 'all'>, string> = {
   assignment: kindMeta.assignment.dot,
   assessment: kindMeta.assessment.dot,
   school: kindMeta.school.dot,
+  life: kindMeta.life.dot,
 };
 
-const order: CalendarKind[] = ['live', 'missed', 'assignment', 'assessment', 'exam', 'school', 'holiday'];
+const order: CalendarKind[] = ['live', 'missed', 'assignment', 'assessment', 'exam', 'school', 'holiday', 'life'];
 
 export const applyFilter = (items: CalendarItem[], filter: KindFilter) => (filter === 'all' ? items : items.filter((it) => kindMeta[it.kind].group === filter));
 

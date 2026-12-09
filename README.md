@@ -15,7 +15,8 @@ quizzes · practice exercises · **mock exams** (a full timed practice paper per
 question bank, never counted in grades, with a result per unit) · calendar · progress, grades, attendance,
 XP, leaderboard · certificates · account, settings, security, support · national exams · **community**
 (study groups created with classmates around an assignment — chat, shared plan, shared files — and open,
-teacher-moderated spaces where all students chat).
+teacher-moderated spaces where all students chat) · **lifestyle** (Sports, Health, Culture,
+Food, Travel, Transport, a student card with partner offers, and the link with the parent portal).
 
 ## Run it
 
@@ -73,7 +74,7 @@ src/
   state/          persisted stores: db (mock backend), settings, session, demo; actions = the write API
   services/       mock service layer — one function per learner endpoint
   features/       one folder per module (auth, home, notifications, yara, teachers, learning, lesson,
-                  live, calendar, tasks, progress, account, national)
+                  live, calendar, tasks, progress, account, national, community, lifestyle)
   i18n/           translate / format helpers and en + ar dictionaries (one file per module)
   presentation/   review mode: device frame, control panel, /demo page
 docs/UI_GUIDE.md  the rules every screen follows
@@ -122,9 +123,37 @@ plan, an open space, the mock exam list, intro and a past result with its per-un
 through: sitting a mock exam to the end (it uses the quiz runner that was tested), group info actions
 (add members, rename, leave, report), liking / replying / reporting in a space, accepting an invitation.
 
+### Added 2026-12-09 (second client review) — Lifestyle
+
+A new pillar at `/lifestyle`, reached from the six icons on Home, from Account and from the Calendar:
+
+- **Sports** — next session with "I'll be there / I can't make it", the week, the coach's training plan to
+  tick through, school and extracurricular programmes (paid ones go to the parent), matches, fitness record.
+- **Health** — the school medical record, vaccinations, clinic visits and "I don't feel well" booking,
+  measurements and screenings, documents, a daily habits programme.
+- **Culture** — teachers' recommendations (books, stories, films, screenings), my list and reading goal,
+  library reservations, film-club seats, school events.
+- **Food** — cafeteria menu with allergens, pre-order with a pick-up code, canteen wallet with the parent's
+  daily limit and top-up requests, food habits computed from what was ordered.
+- **Travel** — school trips, registration through the parent's consent, packing list and documents.
+- **Transport** — today's journeys, a drawn live route with a replay when no bus is on the road, "I won't
+  ride", a different drop-off for a day, history.
+- **Student card & offers** — digital ID with QR and pilot partner offers with one-time codes.
+- **Parent link** (`/lifestyle/parent`) — what the parent sees and does per section, requests and recent
+  activity. The parent's answer is simulated about 9 seconds after a request (see ASSUMPTIONS L3).
+
+Checked: type-check, audit script and build pass; 35 routes swept at 360px in English/light (active) and
+Arabic/dark/130% (new learner) with no crash, leaked key or overflow. Walked by hand at 390px: wallet
+top-up request → approval → balance; paid programme request → approval → enrolled; trip request →
+confirmed; "I won't ride"; ticking the training plan; booking a clinic visit; using an offer (code + QR);
+Lifestyle items in the Calendar; the presenter's "approve" command. Not clicked through: meal pre-order to
+the pick-up code, library reservation and film-club booking, reading progress and reflection, packing
+list and passport upload, drop-off change, vaccination consent, record correction, document upload, the
+habits programme, try-out booking, the route replay controls, and all of it on a real phone.
+
 ## Known limitations
 
-- One JavaScript bundle of about 1.6 MB (475 KB gzipped); no code splitting.
+- One JavaScript bundle of about 2.3 MB (660 KB gzipped); no code splitting.
 - "Remind me" on a live session stores the choice but nothing fires later (there is no scheduler).
 - A simulated support reply that is still pending is lost if the page is reloaded.
 - After discarding a quiz attempt, the browser's Forward button starts a fresh attempt.

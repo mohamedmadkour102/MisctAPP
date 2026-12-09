@@ -15,5 +15,13 @@ import account from './account';
 import national from './national';
 import presentation from './presentation';
 import community from './community';
+import lifestyle from './lifestyle';
+import sports from './sports';
+import health from './health';
+import culture from './culture';
+import food from './food';
+import travel from './travel';
+import transport from './transport';
+import perks from './perks';
 
-export default { common, auth, home, notifications, yara, teachers, learning, lesson, live, calendar, tasks, progress, certificates, account, national, presentation, community };
+export default { common, auth, home, notifications, yara, teachers, learning, lesson, live, calendar, tasks, progress, certificates, account, national, presentation, community, lifestyle, sports, health, culture, food, travel, transport, perks };
